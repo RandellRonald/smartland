@@ -1,0 +1,38 @@
+name: Smartland tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            backend
+            frontend
+            tests
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install tested runtime and test packages
+        run: python -m pip install -r requirements-test.txt
+      - name: Verify dependency compatibility
+        run: python -m pip check
+      - name: Run API regression tests
+        run: python -m unittest discover -s tests -v
+      - name: Run browser client regression tests
+        run: node --test tests/api.test.cjs

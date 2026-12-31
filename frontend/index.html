@@ -22,9 +22,13 @@
         <header class="app-header">
             <div class="header-content">
                 <div class="app-title">Smartland</div>
-                <div class="app-subtitle">Environmental & Land Context Analyzer · Kochi City</div>
+                <div class="app-subtitle">Spatial Analysis Demo · Approximate Kochi Area</div>
             </div>
         </header>
+
+        <p role="note" style="padding: 12px; margin-bottom: 16px; border: 1px solid #b45309; border-radius: 8px; color: #92400e; background: #fffbeb;">
+            <strong>Demonstration only.</strong> This app uses bundled sample geographic data and simulated infrastructure indicators, not verified land or safety information. Do not use these results for real estate, safety or regulatory decisions.
+        </p>
 
         <div class="main-grid">
             <!-- Warning Banner -->
@@ -33,13 +37,9 @@
                     style="background-color: #ffe6e6; border: 1px solid #ff4d4d; border-radius: 8px; padding: 16px; display: flex; align-items: start; gap: 12px;">
                     <div style="font-size: 24px;">⚠️</div>
                     <div>
-                        <h3 style="margin: 0 0 4px 0; color: #cc0000; font-size: 16px; font-weight: 700;">High-Risk
-                            Location Identified</h3>
-                        <p style="margin: 0; color: #990000; font-size: 14px;">This location shows multiple critical
-                            environmental or disaster-related constraints.</p>
-                        <p style="margin: 8px 0 0 0; font-size: 12px; color: #666;">This assessment is based on
-                            available historical and spatial data. It does not predict future events and should be used
-                            for awareness only.</p>
+                        <h3 style="margin: 0 0 4px 0; color: #cc0000; font-size: 16px; font-weight: 700;">Demo: high constraint signal</h3>
+                        <p style="margin: 0; color: #990000; font-size: 14px;">The sample rules returned a high constraint signal for this coordinate.</p>
+                        <p style="margin: 8px 0 0 0; font-size: 12px; color: #666;">This uses sample geometries and simulated context, not a verified environmental assessment.</p>
                     </div>
                 </div>
                 <!-- Reasons List -->
@@ -88,7 +88,7 @@
                     <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-card);">
                         <h4
                             style="font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--text-secondary);">
-                            Referenced Datasets</h4>
+                            Illustrative Source Labels (not verified datasets)</h4>
                         <ul id="sources-list" style="list-style: none; font-size: 13px; color: var(--text-muted);">
                             <!-- Sources injected here -->
                         </ul>
@@ -106,7 +106,7 @@
         </div>
 
         <footer class="app-footer">
-            <p>This report is based on historical and public datasets. It is not a prediction or legal guarantee.</p>
+            <p>Demo only: sample geometries and simulated indicators. Not a verified risk, prediction or land-suitability assessment.</p>
             <p style="margin-top: 8px;">&copy; 2024 Smartland · Kochi Context</p>
         </footer>
     </div>

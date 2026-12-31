@@ -1,11 +1,12 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from backend.loader import load_data
 from backend.utils.geometry import create_point
 from backend.utils.validators import validate_coordinates
-from backend.models.response_models import AnalysisResponse, ErrorResponse, LocationInfo
+from backend.models.response_models import AnalysisResponse, ErrorResponse, LocationInfo, DEMO_PROVENANCE
 
 # Import Services
 from backend.services.boundary import check_boundary_context
@@ -32,6 +33,22 @@ class LocationRequest(BaseModel):
     latitude: float
     longitude: float
 
+def location_error(status: str, message: str, supported_region_info: str | None = None):
+    """Return the documented error model without validating it as a success response."""
+    error = ErrorResponse(
+        status=status, message=message, supported_region_info=supported_region_info
+    )
+    return JSONResponse(status_code=400, content=error.model_dump(exclude_none=True))
+
+
+def out_of_service_area_error():
+    return location_error(
+        "out_of_service_area",
+        "Location outside supported Kochi service area.",
+        "This demo covers an approximate Kochi area, not official municipal boundaries."
+    )
+
+
 @app.on_event("startup")
 async def startup_event():
     load_data()
@@ -43,7 +60,7 @@ async def analyze_location(request: LocationRequest):
 
     # 1. Basic Validation
     if not validate_coordinates(lat, lon):
-        raise HTTPException(status_code=400, detail="Invalid coordinates.")
+        return location_error("invalid_coordinates", "Invalid coordinates.")
 
     point = create_point(lat, lon)
 
@@ -51,12 +68,7 @@ async def analyze_location(request: LocationRequest):
     is_inside, ward_name = check_boundary_context(point)
     
     if not is_inside:
-        # Return strict error as per spec
-        return ErrorResponse(
-            status="out_of_service_area",
-            message="Location outside supported Kochi service area.",
-            supported_region_info="This tool covers Kochi Municipal Corporation and immediate Ernakulam environs."
-        )
+        return out_of_service_area_error()
 
     # 3. Risk Analysis
     risk_tags = []
@@ -103,22 +115,25 @@ async def analyze_location(request: LocationRequest):
         ),
         risk_tags=risk_tags,
         explanations=explanations,
-        data_sources=list(set(data_sources))
+        data_sources=sorted(set(data_sources))
     )
 
 from backend.services.infrastructure_context import analyze_infrastructure, assess_overall_constraints
 
-@app.get("/infrastructure-context")
+@app.get("/infrastructure-context", responses={400: {"model": ErrorResponse}})
 async def get_infrastructure_context(lat: float, lon: float):
     # 1. Validate (duplicate validation but necessary for standalone endpoint correctness)
     if not validate_coordinates(lat, lon):
-        raise HTTPException(status_code=400, detail="Invalid coordinates.")
+        return location_error("invalid_coordinates", "Invalid coordinates.")
         
     point = create_point(lat, lon)
     
     # 2. Get basic context
     is_inside, ward_name = check_boundary_context(point)
     
+    if not is_inside:
+        return out_of_service_area_error()
+
     # 3. Get Infrastructure Context
     infra_data = analyze_infrastructure(point, ward_name, is_inside)
     
@@ -129,5 +144,6 @@ async def get_infrastructure_context(lat: float, lon: float):
     # We return a flat dictionary with both parts
     return {
         **infra_data,
-        "overall_assessment": assessment
+        "overall_assessment": assessment,
+        "data_provenance": DEMO_PROVENANCE
     }

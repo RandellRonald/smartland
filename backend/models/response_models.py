@@ -1,5 +1,7 @@
 from pydantic import BaseModel
-from typing import List, Optional, Dict
+from typing import List, Optional
+
+DEMO_PROVENANCE = "Demo only: bundled sample geometries, simulated infrastructure and static example context. Not verified real-world risk data."
 
 class LocationInfo(BaseModel):
     latitude: float
@@ -24,6 +26,7 @@ class AnalysisResponse(BaseModel):
     risk_tags: List[RiskTag]
     explanations: List[Explanation]
     data_sources: List[str]
+    data_provenance: str = DEMO_PROVENANCE
 
 class ErrorResponse(BaseModel):
     status: str
