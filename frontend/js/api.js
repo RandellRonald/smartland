@@ -2,6 +2,14 @@
 
 const API_BASE_URL = "http://127.0.0.1:8000";
 
+function getApiError(data, status, fallback) {
+    return {
+        message: typeof data?.message === 'string' ? data.message
+            : typeof data?.detail === 'string' ? data.detail
+                : fallback + ` (HTTP ${status}).`
+    };
+}
+
 async function analyzeLocation(lat, lon) {
     try {
         const response = await fetch(`${API_BASE_URL}/analyze-location`, {
@@ -12,20 +20,20 @@ async function analyzeLocation(lat, lon) {
             body: JSON.stringify({ latitude: lat, longitude: lon }),
         });
 
-        const data = await response.json();
+        const data = await response.json().catch(() => null);
 
         if (!response.ok) {
-            // Handle expected errors (400)
+            // Preserve the documented API message and handle framework errors.
             return {
                 success: false,
-                error: data
+                error: getApiError(data, response.status, "Analysis request failed")
             };
         }
 
-        return {
-            success: true,
-            data: data
-        };
+        if (!data) {
+            return { success: false, error: { message: "Analysis server returned an invalid response." } };
+        }
+        return { success: true, data: data };
 
     } catch (error) {
         console.error("API Error:", error);
@@ -39,12 +47,12 @@ async function analyzeLocation(lat, lon) {
 async function fetchInfrastructureContext(lat, lon) {
     try {
         const response = await fetch(`${API_BASE_URL}/infrastructure-context?lat=${lat}&lon=${lon}`);
-        const data = await response.json();
+        const data = await response.json().catch(() => null);
 
-        if (!response.ok) {
+        if (!response.ok || !data) {
             return {
                 success: false,
-                data: null
+                error: getApiError(data, response.status, "Infrastructure context unavailable")
             };
         }
 
@@ -54,6 +62,6 @@ async function fetchInfrastructureContext(lat, lon) {
         };
     } catch (e) {
         console.error("Infra API Error", e);
-        return { success: false, data: null };
+        return { success: false, error: { message: "Failed to connect to infrastructure context server." } };
     }
 }

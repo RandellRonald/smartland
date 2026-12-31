@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     analyzeBtn.addEventListener('click', async () => {
         console.log("Analyze button clicked");
+        clearResults();
         const rawInput = coordinateInput.value.trim();
         console.log("Raw input:", rawInput);
 
@@ -54,8 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Reset UI
-        clearResults();
+        // Reset loading state
         showLoading(true);
         updateMapMarker(lat, lon); // Update map immediately on click
 
@@ -74,6 +74,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (infraResult.data.overall_assessment) {
                     renderWarningBanner(infraResult.data.overall_assessment);
                 }
+            } else {
+                showError(infraResult.error.message);
             }
         } else {
             showError(result.error.message);
@@ -160,7 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
             html += '</ul>';
 
             // Source
-            html += `<div class="source-line">Source: ${expl.source} (${expl.year})</div>`;
+            html += `<div class="source-line">Illustrative reference: ${expl.source} (${expl.year})</div>`;
 
             body.innerHTML = html;
 
@@ -184,7 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         } else {
             const li = document.createElement('li');
-            li.textContent = "No specific sources cited.";
+            li.textContent = "No illustrative source labels provided.";
             sourcesList.appendChild(li);
         }
     }
@@ -202,7 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
             sub.className = 'infra-subtitle';
             existingTitle.after(sub);
         }
-        sub.textContent = 'What daily services and access look like around this location';
+        sub.textContent = 'Simulated daily services and access; values are not observed data';
 
         // Icons (SVG) - Material Design style line icons
         const icons = {
@@ -300,7 +302,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Add Footer
         const footer = document.createElement('div');
         footer.className = 'infra-footer';
-        footer.textContent = 'Indicators are based on available spatial and contextual datasets. Availability may vary over time.';
+        footer.textContent = 'These demo values are generated from the ward name; no infrastructure availability has been verified.';
         infraContainer.appendChild(footer);
     }
 
@@ -317,9 +319,9 @@ document.addEventListener('DOMContentLoaded', () => {
             bannerDiv.innerHTML = `
                 <div style="font-size: 24px;">⚠️</div>
                 <div>
-                    <h3 style="margin: 0 0 4px 0; color: #cc0000; font-size: 16px; font-weight: 700;">High-Risk Location Identified</h3>
-                    <p style="margin: 0; color: #990000; font-size: 14px;">This location shows multiple critical environmental or disaster-related constraints.</p>
-                    <p style="margin: 8px 0 0 0; font-size: 12px; color: #666;">This assessment is based on available historical and spatial data. It does not predict future events and should be used for awareness only.</p>
+                    <h3 style="margin: 0 0 4px 0; color: #cc0000; font-size: 16px; font-weight: 700;">Demo: high constraint signal</h3>
+                    <p style="margin: 0; color: #990000; font-size: 14px;">The sample rules returned a high constraint signal for this coordinate.</p>
+                    <p style="margin: 8px 0 0 0; font-size: 12px; color: #666;">This uses sample geometries and simulated context, not a verified environmental assessment.</p>
                 </div>
             `;
 
@@ -344,9 +346,9 @@ document.addEventListener('DOMContentLoaded', () => {
             bannerDiv.innerHTML = `
                 <div style="font-size: 24px;">✅</div>
                 <div>
-                    <h3 style="margin: 0 0 4px 0; color: #065F46; font-size: 16px; font-weight: 700;">Low Constraint Zone</h3>
-                    <p style="margin: 0; color: #064E3B; font-size: 14px;">No significant critical environmental constraints detected in this sector.</p>
-                    <p style="margin: 8px 0 0 0; font-size: 12px; color: #666;">Based on available spatial context. Suitable for general development subject to local regulations.</p>
+                    <h3 style="margin: 0 0 4px 0; color: #065F46; font-size: 16px; font-weight: 700;">Demo: low constraint signal</h3>
+                    <p style="margin: 0; color: #064E3B; font-size: 14px;">No high constraint rule was triggered in this sample.</p>
+                    <p style="margin: 8px 0 0 0; font-size: 12px; color: #666;">This does not establish the safety or suitability of any real property.</p>
                 </div>
             `;
         } else {
